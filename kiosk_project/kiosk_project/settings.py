@@ -20,12 +20,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-#zf8@m8h%6y3#-)ykbzrej!iiwhvubomm6g)es!lw$(-7vc9o5'
+SECRET_KEY = 'django-insecure-^y08dwscr58b*hb-u+r%dgc7s)uk_1!sl79d+wmle+*a1zz8%$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'kiosk',
 ]
 
 MIDDLEWARE = [

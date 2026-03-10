@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmacy Kiosk</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rose:#c0392b;--rose-light:#e05a4a;--rose-pale:#fff0ee;--rose-mid:#f5c6c0;
+  --rose-soft:#fde8e5;--rose-deep:#8b1a0e;--white:#ffffff;--gray-50:#fdf7f6;
+  --gray-100:#f5ecea;--gray-200:#e8d8d5;--gray-400:#b08c88;--gray-600:#7a4f4a;
+  --gray-800:#3d1a17;--navy:#2b1010;--green:#2a9d6e;--amber:#d4860a;
+  --shadow-sm:0 1px 4px rgba(80,10,10,0.07);--shadow-md:0 4px 18px rgba(80,10,10,0.11);
+  --shadow-lg:0 14px 44px rgba(80,10,10,0.17);--radius:14px;--radius-sm:8px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--gray-50);color:var(--gray-800);min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--white);border-bottom:2px solid var(--rose-mid);padding:0 32px;height:76px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:200}
+.logo-row{display:flex;align-items:center;gap:16px}
+.logo-slot{width:82px;height:50px;border:2px dashed var(--rose-mid);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:var(--rose);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--rose-pale);cursor:pointer;transition:all .2s}
+.logo-slot:hover{border-color:var(--rose);background:var(--rose-soft)}
+.logo-slot.has-logo{border-style:solid;border-color:var(--gray-200);padding:5px}
+.logo-slot img{width:100%;height:100%;object-fit:contain}
+.logo-divider{width:1px;height:32px;background:var(--gray-200)}
+.header-title{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--rose);letter-spacing:-.01em}
+.cart-btn{background:var(--rose);color:white;border:none;border-radius:40px;padding:11px 24px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:9px;transition:background .2s,transform .12s;box-shadow:0 4px 16px rgba(192,57,43,.30)}
+.cart-btn:hover{background:var(--rose-light);transform:translateY(-1px)}
+.cart-count{background:var(--amber);color:white;font-size:11px;font-weight:800;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.tabs-bar{background:var(--white);border-bottom:1px solid var(--gray-200);padding:0 32px;display:flex;gap:4px}
+.tab-btn{padding:16px 28px;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--gray-600);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s;display:flex;align-items:center;gap:8px}
+.tab-btn.active{color:var(--rose);border-color:var(--rose);font-weight:700}
+.tab-btn:hover:not(.active){color:var(--rose-light)}
+.tab-pill{background:var(--rose-pale);color:var(--rose);font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px}
+.tab-btn.active .tab-pill{background:var(--rose);color:white}
+main{flex:1;padding:28px 32px}
+.section-header{margin-bottom:20px}
+.section-header h2{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--navy)}
+.section-header p{font-size:13px;color:var(--gray-400);margin-top:3px}
+.rx-table-wrap{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-md);overflow:hidden;margin-bottom:36px}
+.rx-table{width:100%;border-collapse:collapse}
+.rx-table thead tr{background:var(--rose)}
+.rx-table thead th{padding:14px 18px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.9)}
+.rx-table tbody tr{border-bottom:1px solid var(--gray-100);transition:background .12s}
+.rx-table tbody tr:last-child{border-bottom:none}
+.rx-table tbody tr:hover{background:var(--rose-pale)}
+.rx-table td{padding:14px 18px;font-size:14px;vertical-align:middle}
+.med-name{font-weight:700;color:var(--navy)}
+.med-form{font-size:11px;color:var(--gray-400);margin-top:2px}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:4px 11px;border-radius:20px}
+.badge-maintenance{background:#fde8e5;color:var(--rose)}
+.badge-acute{background:#fff5e0;color:var(--amber)}
+.price-col{font-weight:700;color:var(--rose);font-size:15px}
+.qty-wrap{display:flex;flex-direction:column;gap:6px}
+.qty-row{display:flex;align-items:center;border:2px solid var(--rose-mid);border-radius:var(--radius-sm);overflow:hidden;width:fit-content}
+.qty-btn{width:32px;height:32px;border:none;background:var(--rose-pale);color:var(--rose);font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;flex-shrink:0;line-height:1}
+.qty-btn:hover{background:var(--rose);color:white}
+.qty-num{min-width:40px;text-align:center;font-size:14px;font-weight:700;color:var(--navy);padding:0 4px;line-height:32px;border-left:1px solid var(--rose-mid);border-right:1px solid var(--rose-mid)}
+.box-btn-sm{background:none;border:1.5px solid var(--rose-mid);border-radius:6px;padding:5px 9px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;color:var(--rose);cursor:pointer;transition:all .15s;width:fit-content;display:flex;align-items:center;gap:4px}
+.box-btn-sm:hover{background:var(--rose);color:white;border-color:var(--rose)}
+.add-rx-btn{background:var(--rose);color:white;border:none;border-radius:var(--radius-sm);padding:8px 16px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,transform .1s;white-space:nowrap}
+.add-rx-btn:hover{background:var(--rose-light);transform:translateY(-1px)}
+.add-rx-btn.added{background:var(--green);cursor:default;transform:none}
+.gallery-section{margin-top:4px}
+.gallery-bar{display:flex;align-items:center;margin-bottom:14px}
+.gallery-label{display:flex;align-items:center;gap:12px}
+.g-icon{width:40px;height:40px;border-radius:10px;background:var(--rose-pale);display:flex;align-items:center;justify-content:center;font-size:20px}
+.gallery-label h3{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--navy)}
+.gallery-label p{font-size:12px;color:var(--gray-400);margin-top:1px}
+.gallery-track{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 18px;scrollbar-width:thin;scrollbar-color:var(--rose-mid) transparent}
+.gallery-track::-webkit-scrollbar{height:5px}
+.gallery-track::-webkit-scrollbar-thumb{background:var(--rose-mid);border-radius:10px}
+.rx-photo-card{flex:0 0 185px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);border:2px solid var(--gray-100);cursor:pointer;position:relative;background:var(--white);transition:box-shadow .2s,transform .2s,border-color .2s}
+.rx-photo-card:hover{box-shadow:var(--shadow-md);transform:translateY(-4px);border-color:var(--rose-mid)}
+.rx-photo-thumb{width:100%;height:140px;object-fit:cover;display:block}
+.rx-photo-placeholder{width:100%;height:140px;background:linear-gradient(140deg,var(--rose-pale),var(--rose-soft));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--rose);font-size:11px;font-weight:600}
+.rx-photo-placeholder .ph-icon{font-size:36px;opacity:.7}
+.rx-photo-info{padding:10px 13px 12px}
+.rx-photo-info .doc{font-weight:700;font-size:12px;color:var(--navy)}
+.rx-photo-info .dt{font-size:11px;color:var(--gray-400);margin-top:2px}
+.zoom-hint{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92);border-radius:6px;padding:3px 8px;font-size:10px;font-weight:700;color:var(--rose);opacity:0;transition:opacity .15s}
+.rx-photo-card:hover .zoom-hint{opacity:1}
+.rx-photo-add{flex:0 0 185px;height:196px;border-radius:var(--radius);border:2px dashed var(--rose-mid);background:var(--rose-pale);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:var(--rose);transition:border-color .2s,background .2s}
+.rx-photo-add:hover{border-color:var(--rose);background:var(--rose-soft)}
+.rx-photo-add .add-icon{font-size:34px}
+.rx-photo-add span{font-size:12px;font-weight:700}
+.lightbox{position:fixed;inset:0;background:rgba(43,10,10,.88);backdrop-filter:blur(8px);z-index:800;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.lightbox.open{opacity:1;pointer-events:all}
+.lb-inner{position:relative;max-width:90vw;max-height:90vh;transform:scale(.9);transition:transform .3s cubic-bezier(.34,1.56,.64,1);display:flex;flex-direction:column;align-items:center}
+.lightbox.open .lb-inner{transform:scale(1)}
+.lb-img{max-width:100%;max-height:80vh;border-radius:var(--radius);box-shadow:var(--shadow-lg);display:block}
+.lb-placeholder{width:380px;height:260px;border-radius:var(--radius);background:linear-gradient(140deg,#3d1010,#6b1a1a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:rgba(255,255,255,.6);font-size:13px}
+.lb-placeholder .lb-ph-icon{font-size:60px;opacity:.4}
+.lb-close{position:absolute;top:-14px;right:-14px;width:36px;height:36px;border-radius:50%;background:var(--white);color:var(--navy);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-md);transition:background .15s,color .15s}
+.lb-close:hover{background:var(--rose);color:white}
+.lb-caption{text-align:center;color:rgba(255,255,255,.7);font-size:13px;margin-top:12px}
+.search-bar-wrap{margin-bottom:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search-input{flex:1;min-width:180px;padding:12px 18px;border:2px solid var(--gray-200);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;background:var(--white);outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--rose)}
+.filter-chip{padding:10px 16px;border:2px solid var(--gray-200);border-radius:40px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;background:var(--white);cursor:pointer;color:var(--gray-600);transition:all .15s}
+.filter-chip.active,.filter-chip:hover{background:var(--rose);color:white;border-color:var(--rose)}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:16px}
+.product-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;border:2px solid transparent;transition:box-shadow .2s,transform .2s,border-color .2s}
+.product-card:hover{box-shadow:var(--shadow-md);transform:translateY(-3px);border-color:var(--rose-mid)}
+.product-img{width:100%;height:100px;background:var(--rose-pale);display:flex;align-items:center;justify-content:center;font-size:40px}
+.product-body{padding:13px}
+.product-name{font-weight:700;font-size:13px;color:var(--navy);line-height:1.3}
+.product-sub{font-size:11px;color:var(--gray-400);margin-top:2px}
+.product-price{font-size:16px;font-weight:700;color:var(--rose);margin:9px 0 10px}
+.p-qty-row{display:flex;align-items:center;border:2px solid var(--rose-mid);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:7px}
+.p-qty-btn{width:34px;height:34px;border:none;background:var(--rose-pale);color:var(--rose);font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;flex-shrink:0;line-height:1}
+.p-qty-btn:hover{background:var(--rose);color:white}
+.p-qty-display{flex:1;text-align:center;font-size:14px;font-weight:700;color:var(--navy);padding:0 4px;line-height:34px;border-left:1px solid var(--rose-mid);border-right:1px solid var(--rose-mid)}
+.p-box-btn{width:100%;background:none;border:2px solid var(--rose-mid);border-radius:var(--radius-sm);padding:7px 10px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;color:var(--rose);cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.p-box-btn:hover{background:var(--rose);color:white;border-color:var(--rose)}
+.add-first-btn{width:100%;background:var(--rose-pale);color:var(--rose);border:2px solid var(--rose-mid);border-radius:var(--radius-sm);padding:9px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.add-first-btn:hover{background:var(--rose);color:white;border-color:var(--rose)}
+.modal-overlay{position:fixed;inset:0;background:rgba(43,10,10,.55);backdrop-filter:blur(5px);z-index:600;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--white);border-radius:20px;box-shadow:var(--shadow-lg);width:min(600px,95vw);max-height:88vh;display:flex;flex-direction:column;transform:translateY(28px) scale(.97);transition:transform .28s cubic-bezier(.34,1.56,.64,1);overflow:hidden}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+.modal-header{padding:22px 28px 16px;border-bottom:2px solid var(--rose-soft);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--navy)}
+.modal-close{width:32px;height:32px;border-radius:50%;border:2px solid var(--gray-200);background:none;font-size:16px;color:var(--gray-400);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+.modal-close:hover{background:var(--rose);color:white;border-color:var(--rose)}
+.modal-body{padding:20px 28px;overflow-y:auto;flex:1}
+.order-section-label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gray-400);margin:16px 0 8px}
+.order-section-label:first-child{margin-top:0}
+.order-row-head{display:grid;grid-template-columns:1fr 80px 64px 88px;gap:8px;padding:6px 14px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--gray-400);text-transform:uppercase}
+.order-row{display:grid;grid-template-columns:1fr 80px 64px 88px;gap:8px;align-items:center;padding:12px 14px;border-radius:var(--radius-sm);background:var(--rose-pale);margin-bottom:6px;font-size:13px}
+.or-name{font-weight:600;color:var(--navy)}
+.or-price,.or-qty,.or-total{text-align:right}
+.or-total{font-weight:700;color:var(--rose)}
+.modal-total-row{display:flex;align-items:center;justify-content:space-between;padding:18px 14px 0;border-top:2px solid var(--rose-mid);margin-top:12px}
+.modal-total-label{font-size:12px;font-weight:700;color:var(--gray-600);letter-spacing:.06em;text-transform:uppercase}
+.modal-total-amount{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--rose)}
+.modal-footer{padding:18px 28px;border-top:1px solid var(--gray-100);background:var(--rose-pale)}
+.proceed-btn{width:100%;background:linear-gradient(135deg,var(--rose),var(--rose-light));color:white;border:none;border-radius:12px;padding:16px;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.03em;box-shadow:0 6px 22px rgba(192,57,43,.36);transition:box-shadow .2s,transform .1s}
+.proceed-btn:hover{box-shadow:0 8px 30px rgba(192,57,43,.46);transform:translateY(-1px)}
+.ty-screen{position:fixed;inset:0;background:var(--rose);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+.ty-screen.show{opacity:1;pointer-events:all}
+.ty-icon{font-size:88px;animation:popIn .55s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes popIn{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.ty-title{font-family:'Cormorant Garamond',serif;font-size:46px;color:white;margin:18px 0 10px}
+.ty-sub{font-size:18px;color:rgba(255,255,255,.85)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--gray-100)}
+::-webkit-scrollbar-thumb{background:var(--rose-mid);border-radius:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-row">
+    <div class="logo-slot" id="logo1" onclick="uploadLogo(1)" title="Click to upload logo">LOGO 1</div>
+    <div class="logo-divider"></div>
+    <div class="logo-slot" id="logo2" onclick="uploadLogo(2)" title="Click to upload logo">LOGO 2</div>
+    <div class="logo-divider"></div>
+    <div class="logo-slot" id="logo3" onclick="uploadLogo(3)" title="Click to upload logo">LOGO 3</div>
+    <input type="file" id="logo-input" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+  </div>
+  <span class="header-title">PharmaCare Kiosk</span>
+  <button class="cart-btn" onclick="openCheckout()">
+    🛒 Checkout <span class="cart-count" id="cart-count">0</span>
+  </button>
+</header>
+
+<div class="tabs-bar">
+  <button class="tab-btn active" id="tab-rx" onclick="switchTab('rx')">
+    💊 My Prescription <span class="tab-pill" id="rx-pill">6</span>
+  </button>
+  <button class="tab-btn" id="tab-store" onclick="switchTab('store')">
+    🏪 Other Products <span class="tab-pill" id="store-pill">0</span>
+  </button>
+</div>
+
+<main>
+  <div class="tab-panel active" id="panel-rx">
+    <div class="section-header">
+      <h2>Your Prescription &amp; Maintenance Medicines</h2>
+      <p>Listed medicines from your health card account. Adjust quantities as needed, or add a full box at once.</p>
+    </div>
+    <div class="rx-table-wrap">
+      <table class="rx-table">
+        <thead>
+          <tr>
+            <th>Medicine</th>
+            <th>Type</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="rx-tbody"></tbody>
+      </table>
+    </div>
+    <div class="gallery-section">
+      <div class="gallery-bar">
+        <div class="gallery-label">
+          <div class="g-icon">📄</div>
+          <div>
+            <h3>Prescription Documents</h3>
+            <p>Your doctor's prescriptions — tap any photo to enlarge</p>
+          </div>
+        </div>
+      </div>
+      <div class="gallery-track" id="gallery-track"></div>
+      <input type="file" id="rx-photo-input" accept="image/*" multiple style="display:none" onchange="handleRxPhotos(event)">
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-store">
+    <div class="section-header">
+      <h2>Other Products</h2>
+      <p>Browse and add items not listed in your account. Use +/− for single pieces or 📦 to add a full box at once.</p>
+    </div>
+    <div class="search-bar-wrap">
+      <input class="search-input" type="text" placeholder="🔍  Search products…" oninput="filterProducts(this.value)">
+      <button class="filter-chip active" onclick="filterCat('all',this)">All</button>
+      <button class="filter-chip" onclick="filterCat('vitamins',this)">Vitamins</button>
+      <button class="filter-chip" onclick="filterCat('skincare',this)">Skincare</button>
+      <button class="filter-chip" onclick="filterCat('firstaid',this)">First Aid</button>
+      <button class="filter-chip" onclick="filterCat('wellness',this)">Wellness</button>
+    </div>
+    <div class="products-grid" id="products-grid"></div>
+  </div>
+</main>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <div class="lb-inner" onclick="event.stopPropagation()">
+    <button class="lb-close" onclick="closeLightbox()">✕</button>
+    <div id="lb-content"></div>
+    <div class="lb-caption" id="lb-caption"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📋 Order Summary</h3>
+      <button class="modal-close" onclick="closeCheckout()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="proceed-btn" onclick="proceedOrder()">Proceed →</button>
+    </div>
+  </div>
+</div>
+
+<div class="ty-screen" id="ty-screen">
+  <div class="ty-icon">✅</div>
+  <div class="ty-title">Thank You!</div>
+  <div class="ty-sub">Your items will be provided shortly.</div>
+</div>
+
+<script>
+const rxMeds=[
+  {id:'rx1',name:'Amlodipine 5mg',form:'Tablet · 30s/box',type:'maintenance',price:8.50,box:30},
+  {id:'rx2',name:'Metformin 500mg',form:'Tablet · 100s/box',type:'maintenance',price:3.25,box:100},
+  {id:'rx3',name:'Losartan 50mg',form:'Tablet · 30s/box',type:'maintenance',price:12.00,box:30},
+  {id:'rx4',name:'Atorvastatin 20mg',form:'Tablet · 30s/box',type:'maintenance',price:15.75,box:30},
+  {id:'rx5',name:'Omeprazole 20mg',form:'Capsule · 30s/box',type:'maintenance',price:6.50,box:30},
+  {id:'rx6',name:'Amoxicillin 500mg',form:'Capsule · 21s/pack',type:'acute',price:7.00,box:21},
+];
+const storeProducts=[
+  {id:'p1',name:'Vitamin C 500mg',sub:'Ascorbic Acid · 30s',cat:'vitamins',price:5.50,emoji:'🍊',box:30},
+  {id:'p2',name:'Fish Oil Omega-3',sub:'1000mg Softgel · 60s',cat:'vitamins',price:18.00,emoji:'🐟',box:60},
+  {id:'p3',name:'Multivitamins',sub:'Daily Complete · 30s',cat:'vitamins',price:12.50,emoji:'💊',box:30},
+  {id:'p4',name:'Zinc 20mg',sub:'Immune Support · 60s',cat:'vitamins',price:6.00,emoji:'⚡',box:60},
+  {id:'p5',name:'Moisturizing Lotion',sub:'200ml Bottle',cat:'skincare',price:95.00,emoji:'🧴',box:1},
+  {id:'p6',name:'Sunscreen SPF50',sub:'UV Protection · 60ml',cat:'skincare',price:145.00,emoji:'☀️',box:1},
+  {id:'p7',name:'Lip Balm SPF15',sub:'Hydrating Formula',cat:'skincare',price:38.00,emoji:'💋',box:1},
+  {id:'p8',name:'Band-Aid Assorted',sub:'30pcs / pack',cat:'firstaid',price:42.00,emoji:'🩹',box:30},
+  {id:'p9',name:'Alcohol 70%',sub:'500ml Bottle',cat:'firstaid',price:55.00,emoji:'🫙',box:1},
+  {id:'p10',name:'Povidone-Iodine',sub:'60ml Solution',cat:'firstaid',price:65.00,emoji:'🧪',box:1},
+  {id:'p11',name:'Thermometer Digital',sub:'Fast Read',cat:'wellness',price:180.00,emoji:'🌡️',box:1},
+  {id:'p12',name:'Melatonin 5mg',sub:'Sleep Support · 30s',cat:'wellness',price:22.00,emoji:'🌙',box:30},
+  {id:'p13',name:'Probiotics',sub:'10 Billion CFU · 30s',cat:'wellness',price:75.00,emoji:'🦠',box:30},
+  {id:'p14',name:'Electrolyte Sachets',sub:'10 pcs · Mixed Flavors',cat:'wellness',price:28.00,emoji:'💧',box:10},
+];
+const demoPrescriptions=[
+  {label:'Dr. Santos — June 2025'},
+  {label:'Dr. Reyes — January 2025'},
+  {label:'Dr. Cruz — August 2024'},
+];
+const rxQty={},storeQty={};
+rxMeds.forEach(m=>rxQty[m.id]=0);
+storeProducts.forEach(p=>storeQty[p.id]=0);
+let currentLogoSlot=1,activeCategory='all',searchQuery='';
+const rxPhotos=[];
+
+function uploadLogo(s){currentLogoSlot=s;document.getElementById('logo-input').click()}
+function handleLogoUpload(e){
+  const f=e.target.files[0];if(!f)return;
+  const el=document.getElementById('logo'+currentLogoSlot);
+  el.innerHTML=`<img src="${URL.createObjectURL(f)}" alt="Logo">`;
+  el.classList.add('has-logo');e.target.value='';
+}
+function switchTab(t){
+  ['rx','store'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+    document.getElementById('panel-'+x).classList.toggle('active',x===t);
+  });
+}
+function renderRx(){
+  const tb=document.getElementById('rx-tbody');tb.innerHTML='';
+  rxMeds.forEach(m=>{
+    const q=rxQty[m.id],sub=(q*m.price).toFixed(2),added=q>0;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><div class="med-name">${m.name}</div><div class="med-form">${m.form}</div></td>
+      <td><span class="badge badge-${m.type}">${m.type==='maintenance'?'🔄 Maintenance':'⚡ Acute'}</span></td>
+      <td class="price-col">₱${m.price.toFixed(2)}</td>
+      <td>
+        <div class="qty-wrap">
+          <div class="qty-row">
+            <button class="qty-btn" onclick="changeRxQty('${m.id}',-1)">−</button>
+            <span class="qty-num" id="rxqty-${m.id}">${q}</span>
+            <button class="qty-btn" onclick="changeRxQty('${m.id}',1)">+</button>
+          </div>
+          <button class="box-btn-sm" onclick="addRxBox('${m.id}')">📦 +Box (${m.box})</button>
+        </div>
+      </td>
+      <td class="price-col" id="rxsub-${m.id}">₱${sub}</td>
+      <td><button class="add-rx-btn ${added?'added':''}" id="rxbtn-${m.id}" onclick="addRxToCart('${m.id}')">${added?'✓ Added':'+ Add'}</button></td>`;
+    tb.appendChild(tr);
+  });
+  updateCartCount();
+}
+function changeRxQty(id,d){rxQty[id]=Math.max(0,rxQty[id]+d);refreshRxRow(id)}
+function addRxBox(id){rxQty[id]+=rxMeds.find(x=>x.id===id).box;refreshRxRow(id)}
+function addRxToCart(id){if(rxQty[id]===0)rxQty[id]=1;refreshRxRow(id)}
+function refreshRxRow(id){
+  const m=rxMeds.find(x=>x.id===id),q=rxQty[id];
+  document.getElementById('rxqty-'+id).textContent=q;
+  document.getElementById('rxsub-'+id).textContent='₱'+(q*m.price).toFixed(2);
+  const btn=document.getElementById('rxbtn-'+id);
+  if(q>0){btn.classList.add('added');btn.textContent='✓ Added'}
+  else{btn.classList.remove('added');btn.textContent='+ Add'}
+  updateCartCount();
+}
+function triggerRxUpload(){document.getElementById('rx-photo-input').click()}
+function handleRxPhotos(e){
+  Array.from(e.target.files).forEach(f=>rxPhotos.push({url:URL.createObjectURL(f),label:f.name.replace(/\.[^/.]+$/,'')}));
+  renderGallery();e.target.value='';
+}
+function renderGallery(){
+  const track=document.getElementById('gallery-track');track.innerHTML='';
+  demoPrescriptions.forEach(p=>{
+    const c=document.createElement('div');c.className='rx-photo-card';
+    c.onclick=()=>openLightbox(null,p.label);
+    c.innerHTML=`<div class="rx-photo-placeholder"><div class="ph-icon">📋</div><span>Prescription</span></div><div class="rx-photo-info"><div class="doc">${p.label}</div><div class="dt">Tap to view</div></div><div class="zoom-hint">🔍 Enlarge</div>`;
+    track.appendChild(c);
+  });
+  rxPhotos.forEach(p=>{
+    const c=document.createElement('div');c.className='rx-photo-card';
+    c.onclick=()=>openLightbox(p.url,p.label);
+    c.innerHTML=`<img class="rx-photo-thumb" src="${p.url}" alt="${p.label}"><div class="rx-photo-info"><div class="doc">${p.label}</div><div class="dt">Uploaded</div></div><div class="zoom-hint">🔍 Enlarge</div>`;
+    track.appendChild(c);
+  });
+  const a=document.createElement('div');a.className='rx-photo-add';a.onclick=triggerRxUpload;
+  a.innerHTML=`<div class="add-icon">📷</div><span>Add Prescription</span>`;
+  track.appendChild(a);
+}
+function openLightbox(src,caption){
+  const c=document.getElementById('lb-content');
+  c.innerHTML=src?`<img class="lb-img" src="${src}" alt="${caption}">`:`<div class="lb-placeholder"><div class="lb-ph-icon">📋</div><span>${caption}</span><span style="font-size:11px;opacity:.5;margin-top:6px">No image on file for this record</span></div>`;
+  document.getElementById('lb-caption').textContent=caption||'';
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open')}
+function renderProducts(){
+  const grid=document.getElementById('products-grid');grid.innerHTML='';
+  storeProducts.filter(p=>{
+    const ok=activeCategory==='all'||p.cat===activeCategory;
+    const q=searchQuery.toLowerCase();
+    return ok&&(!q||p.name.toLowerCase().includes(q)||p.sub.toLowerCase().includes(q));
+  }).forEach(p=>{
+    const qty=storeQty[p.id],c=document.createElement('div');c.className='product-card';
+    c.innerHTML=`<div class="product-img">${p.emoji}</div><div class="product-body">
+      <div class="product-name">${p.name}</div><div class="product-sub">${p.sub}</div>
+      <div class="product-price">₱${p.price.toFixed(2)}</div>
+      ${qty>0?`
+        <div class="p-qty-row">
+          <button class="p-qty-btn" onclick="changeSQ('${p.id}',-1)">−</button>
+          <div class="p-qty-display" id="pqty-${p.id}">${qty}</div>
+          <button class="p-qty-btn" onclick="changeSQ('${p.id}',1)">+</button>
+        </div>
+        <button class="p-box-btn" onclick="addSBox('${p.id}')">📦 Add Box${p.box>1?' ('+p.box+' pcs)':''}</button>
+      `:`<button class="add-first-btn" onclick="addFirst('${p.id}')">＋ Add to Cart</button>`}
+    </div>`;
+    grid.appendChild(c);
+  });
+  updateCartCount();
+}
+function addFirst(id){storeQty[id]=1;renderProducts()}
+function changeSQ(id,d){storeQty[id]=Math.max(0,storeQty[id]+d);renderProducts()}
+function addSBox(id){storeQty[id]+=storeProducts.find(p=>p.id===id).box;renderProducts()}
+function filterCat(cat,el){activeCategory=cat;document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');renderProducts()}
+function filterProducts(v){searchQuery=v;renderProducts()}
+function updateCartCount(){
+  const r=rxMeds.filter(m=>rxQty[m.id]>0).length;
+  const s=storeProducts.filter(p=>storeQty[p.id]>0).length;
+  document.getElementById('cart-count').textContent=r+s;
+  document.getElementById('store-pill').textContent=s;
+}
+function openCheckout(){
+  const ri=rxMeds.filter(m=>rxQty[m.id]>0),si=storeProducts.filter(p=>storeQty[p.id]>0);
+  if(!ri.length&&!si.length){alert('Your cart is empty. Please add items before checking out.');return}
+  let html='',grand=0;
+  if(ri.length){
+    html+=`<div class="order-section-label">💊 Prescription Medicines</div>`;
+    html+=`<div class="order-row-head"><span>Item</span><span class="or-price">Unit ₱</span><span class="or-qty">Qty</span><span class="or-total">Total</span></div>`;
+    ri.forEach(m=>{const t=rxQty[m.id]*m.price;grand+=t;html+=`<div class="order-row"><span class="or-name">${m.name}</span><span class="or-price">₱${m.price.toFixed(2)}</span><span class="or-qty">×${rxQty[m.id]}</span><span class="or-total">₱${t.toFixed(2)}</span></div>`});
+  }
+  if(si.length){
+    html+=`<div class="order-section-label">🏪 Other Products</div>`;
+    html+=`<div class="order-row-head"><span>Item</span><span class="or-price">Unit ₱</span><span class="or-qty">Qty</span><span class="or-total">Total</span></div>`;
+    si.forEach(p=>{const t=storeQty[p.id]*p.price;grand+=t;html+=`<div class="order-row"><span class="or-name">${p.emoji} ${p.name}</span><span class="or-price">₱${p.price.toFixed(2)}</span><span class="or-qty">×${storeQty[p.id]}</span><span class="or-total">₱${t.toFixed(2)}</span></div>`});
+  }
+  html+=`<div class="modal-total-row"><span class="modal-total-label">Total Amount to Pay</span><span class="modal-total-amount">₱${grand.toFixed(2)}</span></div>`;
+  document.getElementById('modal-body').innerHTML=html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeCheckout(){document.getElementById('modal-overlay').classList.remove('open')}
+function proceedOrder(){
+  closeCheckout();
+  const ty=document.getElementById('ty-screen');ty.classList.add('show');
+  setTimeout(()=>{
+    ty.classList.remove('show');
+    rxMeds.forEach(m=>rxQty[m.id]=0);storeProducts.forEach(p=>storeQty[p.id]=0);
+    renderRx();renderProducts();switchTab('rx');
+  },3600);
+}
+renderRx();renderGallery();renderProducts();
+</script>
+</body>
+</html>
