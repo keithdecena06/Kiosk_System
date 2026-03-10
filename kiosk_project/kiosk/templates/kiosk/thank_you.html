@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="4;url=/">
+    <title>Thank You - Pharmacy Kiosk</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root{
+          --rose:#c0392b;--rose-light:#e05a4a;--rose-pale:#fff0ee;--rose-mid:#f5c6c0;
+          --rose-soft:#fde8e5;--rose-deep:#8b1a0e;--white:#ffffff;--gray-50:#fdf7f6;
+          --gray-100:#f5ecea;--gray-200:#e8d8d5;--gray-400:#b08c88;--gray-600:#7a4f4a;
+          --gray-800:#3d1a17;--navy:#2b1010;--green:#2a9d6e;--amber:#d4860a;
+          --shadow-sm:0 1px 4px rgba(80,10,10,0.07);--shadow-md:0 4px 18px rgba(80,10,10,0.11);
+          --shadow-lg:0 14px 44px rgba(80,10,10,0.17);--radius:14px;--radius-sm:8px;
+        }
+        body{font-family:'DM Sans',sans-serif;background:var(--gray-50);color:var(--gray-800);min-height:100vh;display:flex;flex-direction:column}
+        header{background:var(--white);border-bottom:2px solid var(--rose-mid);padding:0 32px;height:76px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:200}
+        .logo-row{display:flex;align-items:center;gap:16px}
+        .logo-slot{width:82px;height:50px;border:2px dashed var(--rose-mid);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:var(--rose);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--rose-pale);cursor:pointer;transition:all .2s}
+        .logo-slot:hover{border-color:var(--rose);background:var(--rose-soft)}
+        .logo-slot.has-logo{border-style:solid;border-color:var(--gray-200);padding:5px}
+        .logo-slot img{width:100%;height:100%;object-fit:contain}
+        .logo-divider{width:1px;height:32px;background:var(--gray-200)}
+        .header-title{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--rose);letter-spacing:-.01em}
+        .back-btn{background:var(--gray-600);color:white;border:none;border-radius:40px;padding:11px 24px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:9px;transition:background .2s,transform .12s;box-shadow:0 4px 16px rgba(122,79,74,.30)}
+        .back-btn:hover{background:var(--gray-800);transform:translateY(-1px)}
+        main{flex:1;padding:28px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+        .thank-you-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:40px;text-align:center;max-width:500px;width:100%}
+        .thank-you-card h1{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--green);margin-bottom:20px}
+        .thank-you-card p{font-size:16px;color:var(--gray-600);margin-bottom:15px;line-height:1.6}
+        .amount{font-size:28px;color:var(--rose);font-weight:700;margin:20px 0}
+        .countdown{font-size:18px;color:var(--gray-400);margin-top:20px;font-style:italic}
+        .countdown span{font-size:24px;color:var(--rose);font-weight:700}
+        .skip-btn{background:var(--rose);color:white;border:none;border-radius:40px;padding:12px 30px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:20px;transition:background .2s,transform .12s;box-shadow:0 4px 16px rgba(192,57,43,.30)}
+        .skip-btn:hover{background:var(--rose-light);transform:translateY(-1px)}
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-row">
+            <div class="logo-slot">LOGO</div>
+            <div class="logo-divider"></div>
+            <div class="header-title">Pharmacy Kiosk</div>
+        </div>
+        <button class="back-btn" onclick="window.location.href='/'">← Back to Start</button>
+    </header>
+    <main>
+        <div class="thank-you-card">
+            <h1>✓ Thank You!</h1>
+            <p>Your purchase has been completed successfully.</p>
+            <div class="amount">₱{{ checkout.total_price }}</div>
+            <p><strong>Date & Time:</strong> {{ checkout.created_at|date:"M d, Y H:i" }}</p>
+            <p class="countdown">Returning to start page in <span id="countdown">4</span> seconds...</p>
+            <button class="skip-btn" onclick="skipWait()">Go to Start Now</button>
+        </div>
+    </main>
+    <script>
+        let seconds = 4;
+        
+        function skipWait() {
+            window.location.replace('/');
+        }
+        
+        const countdown = setInterval(() => {
+            seconds--;
+            document.getElementById('countdown').textContent = seconds;
+            if (seconds <= 0) {
+                clearInterval(countdown);
+                window.location.replace('/');
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
+            }
+        }, 1000);
+        
+        // Backup redirect using meta refresh in case of issues
+        setTimeout(() => {
+            if (window.location.pathname !== '/') {
+                window.location.replace('/');
+            }
+        }, 6000);
+    </script>
+</body>
+</html>

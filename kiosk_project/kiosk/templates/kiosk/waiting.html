@@ -405,6 +405,19 @@
       </div>
     </div>
 
+    {% if error %}
+    <div style="color: red; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: center;">
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- UID Form -->
+    <form method="post" style="display: flex; flex-direction: column; gap: 10px; align-items: center;">
+      {% csrf_token %}
+      <input type="text" name="uid" placeholder="Enter UID" required style="padding: 10px; border: 1px solid var(--border); border-radius: 8px; width: 200px;">
+      <button type="submit" style="padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer;">Proceed</button>
+    </form>
+
     <!-- Progress bar -->
     <div class="progress-wrap">
       <div class="progress-label">
