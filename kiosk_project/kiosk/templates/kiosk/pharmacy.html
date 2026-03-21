@@ -423,9 +423,24 @@ function openCheckout(){
 function closeCheckout(){document.getElementById('modal-overlay').classList.remove('open')}
 function proceedOrder(){
   closeCheckout();
-  // Record the checkout
-  fetch('/checkout/?uid={{ uid }}')
-    .then(() => {
+  // Collect cart data
+  const cartData = {
+    rx: rxMeds.filter(m => rxQty[m.id] > 0).map(m => ({medicine_id: m.medicine_id, quantity: rxQty[m.id]})),
+    store: storeProducts.filter(p => storeQty[p.id] > 0).map(p => ({medicine_id: p.medicine_id, quantity: storeQty[p.id]}))
+  };
+  
+  // Send POST request with cart data
+  fetch('/checkout/?uid={{ uid }}', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': '{{ csrf_token }}'
+    },
+    body: JSON.stringify(cartData)
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
       // Show thank you overlay
       const overlay = document.getElementById('thank-you-overlay');
       overlay.classList.add('show');
@@ -448,11 +463,14 @@ function proceedOrder(){
           window.location.replace('/');
         }
       }, 1000);
-    })
-    .catch(error => {
-      console.error('Checkout error:', error);
-      alert('Error processing checkout. Please try again.');
-    });
+    } else {
+      alert('Error processing checkout: ' + (data.error || 'Unknown error'));
+    }
+  })
+  .catch(error => {
+    console.error('Checkout error:', error);
+    alert('Error processing checkout. Please try again.');
+  });
 }
 renderRx();renderGallery();renderProducts();
 </script>

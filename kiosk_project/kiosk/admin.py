@@ -20,7 +20,13 @@ class PrescriptionAdmin(admin.ModelAdmin):
 
     def delete_queryset(self, request, queryset):
         for obj in queryset:
+            # Clear many-to-many entries first
             obj.medicines.clear()
+
+            # Delete attached image file
+            if obj.photo:
+                obj.photo.delete(save=False)
+
             obj.delete()
 
 @admin.register(Checkout)
@@ -44,10 +50,15 @@ class CardAdmin(admin.ModelAdmin):
     def delete_queryset(self, request, queryset):
         for obj in queryset:
             # Manually delete related prescriptions and checkouts to avoid CASCADE issues
-            for prescription in obj.prescription_set.all():
+            from .models import Prescription
+
+            prescriptions = Prescription.objects.filter(card=obj)
+            for prescription in prescriptions:
                 prescription.medicines.clear()
                 prescription.delete()
+
             for checkout in obj.checkout_set.all():
                 checkout.medicines.clear()
                 checkout.delete()
+
             obj.delete()
